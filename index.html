@@ -106,7 +106,6 @@ AI Video Maker © 2026
 
 <script>
 
-
 async function generateVideo() {
   const prompt = document.getElementById("prompt").value.trim();
   const duration = Number(document.getElementById("duration").value);
@@ -135,22 +134,9 @@ async function generateVideo() {
 
     status.innerHTML = "";
 
-    const message = document.createElement("p");
-    message.textContent = "Your AI image is ready!";
-    status.appendChild(message);
+    const message = document.createElement("p")
 
-    const img = document.createElement("img");
-    img.src = data.image;
-    img.style.width = "100%";
-    img.style.borderRadius = "12px";
-    status.appendChild(img);
-
-  } catch (error) {
-    status.textContent = "Error: " + error.message;
-  }
-}
-
-  }
+   }
 
   status.style.display = "block";
   status.innerText = "Sending your video request...";
