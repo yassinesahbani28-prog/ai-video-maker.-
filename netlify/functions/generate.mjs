@@ -20,9 +20,9 @@ export default async (req) => {
     const { prompt, duration = 60 } = await req.json();
 
     if (!prompt || prompt.trim().length > 2048) {
-      return Response.json({ error: "Enter a prompt (max 2048 characters)." }, {
-        status: 400, headers
-      });
+      return Response.json({
+        error: "Enter a prompt (max 2048 characters)."
+      }, { status: 400, headers });
     }
 
     const token = process.env.CLOUDFLARE_API_TOKEN;
@@ -40,14 +40,19 @@ export default async (req) => {
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ prompt: prompt.trim(), steps: 4 })
+        body: JSON.stringify({
+          prompt: prompt.trim(),
+          steps: 4
+        })
       }
     );
 
     const data = await response.json();
 
     if (!response.ok || !data.success || !data.result?.image) {
-      throw new Error(data.errors?.[0]?.message || "Image generation failed.");
+      throw new Error(
+        data.errors?.[0]?.message || "Image generation failed."
+      );
     }
 
     return Response.json({
@@ -64,5 +69,4 @@ export default async (req) => {
     }, { status: 500, headers });
   }
 };
-
 
