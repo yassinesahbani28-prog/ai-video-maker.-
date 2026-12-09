@@ -1,1 +1,125 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Video Maker</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 16px;text-align:center;
+ background:#151d35;border-bottom:1px solid #293451;
+}
+header h1{color:#70a5ff;margin:0;font-size:27px}
+header p{color:#b7c5df;font-size:14px}
+main{max-width:700px;margin:25px auto;padding:16px}
+.panel{
+ background:#151d35;padding:20px;
+ border-radius:16px;border:1px solid #293451;
+}
+h2{font-size:20px;margin-top:0}
+label{display:block;margin:18px 0 8px;color:#dce6ff}
+textarea,select,input{
+ width:100%;padding:13px;border-radius:9px;
+ border:1px solid #354464;background:#0b1020;
+ color:white;font-size:15px;
+}
+textarea{height:120px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{
+ width:100%;padding:15px;margin-top:20px;
+ border:0;border-radius:10px;
+ background:linear-gradient(90deg,#3478f6,#8b5cf6);
+ color:white;font-size:17px;font-weight:bold;
+}
+button:active{opacity:.8}
+#status{
+ margin-top:18px;padding:13px;
+ background:#0b1020;border-radius:9px;
+ color:#9fc1ff;display:none;
+}
+footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎬 AI Video Maker</h1>
+<p>Create amazing videos with artificial intelligence</p>
+</header>
+
+<main>
+<div class="panel">
+<h2>Create Your Video</h2>
+
+<label>Describe your video</label>
+<textarea id="prompt" placeholder="Describe the video you want to create..."></textarea>
+
+<div class="grid">
+<div>
+<label>Video Duration</label>
+<select id="duration">
+<option value="30">30 Seconds</option>
+<option value="60">1 Minute</option>
+<option value="120">2 Minutes</option>
+<option value="180">3 Minutes</option>
+<option value="240">4 Minutes</option>
+<option value="300" selected>5 Minutes</option>
+</select>
+</div>
+
+<div>
+<label>Video Format</label>
+<select id="format">
+<option>16:9 Landscape</option>
+<option>9:16 Portrait</option>
+<option>1:1 Square</option>
+</select>
+</div>
+</div>
+
+<label>Upload an image (optional)</label>
+<input type="file" id="image" accept="image/*">
+
+<label>Voiceover</label>
+<select id="voice">
+<option>English</option>
+<option>French</option>
+<option>Arabic</option>
+<option>German</option>
+</select>
+
+<button onclick="generateVideo()">Generate Video ✨</button>
+
+<div id="status"></div>
+</div>
+</main>
+
+<footer>
+AI Video Maker © 2026
+</footer>
+
+<script>
+function generateVideo(){
+ const prompt=document.getElementById("prompt").value.trim();
+ const status=document.getElementById("status");
+
+ if(!prompt){
+ alert("Please describe your video first.");
+ return;
+ }
+
+ status.style.display="block";
+ status.innerText=
+ "Your video settings are ready! The AI video generation engine will be connected in the next development step.";
+}
+</script>
+
+</body>
+</html>
+
