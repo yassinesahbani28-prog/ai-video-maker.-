@@ -1,62 +1,68 @@
 
-
 export default async (req) => {
-  const corsHeaders = {
+  const headers = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type"
   };
 
   if (req.method === "OPTIONS") {
-    return new Response(null, {
-      status: 204,
-      headers: corsHeaders
-    });
+    return new Response(null, { status: 204, headers });
   }
 
   if (req.method !== "POST") {
-    return Response.json(
-      { error: "Use POST method" },
-      { status: 405, headers: corsHeaders }
-    );
+    return Response.json({ error: "POST required" }, {
+      status: 405, headers
+    });
   }
 
   try {
-    const body = await req.json();
+    const { prompt, duration = 60 } = await req.json();
 
-    const prompt = body.prompt?.trim();
-    const duration = Number(body.duration || 60);
-
-    if (!prompt) {
-      return Response.json(
-        { error: "Please enter a video description." },
-        { status: 400, headers: corsHeaders }
-      );
+    if (!prompt || prompt.trim().length > 2048) {
+      return Response.json({ error: "Enter a prompt (max 2048 characters)." }, {
+        status: 400, headers
+      });
     }
 
-    if (!Number.isFinite(duration) || duration < 1 || duration > 300) {
-      return Response.json(
-        { error: "Duration must be between 1 and 300 seconds." },
-        { status: 400, headers: corsHeaders }
-      );
+    const token = process.env.CLOUDFLARE_API_TOKEN;
+    const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+
+    if (!token || !account) {
+      throw new Error("Cloudflare settings are missing in Netlify.");
+    }
+
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prompt: prompt.trim(), steps: 4 })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.result?.image) {
+      throw new Error(data.errors?.[0]?.message || "Image generation failed.");
     }
 
     return Response.json({
       success: true,
-      status: "ready",
-      message: "Your video request was received.",
-      prompt,
-      duration,
-      scenes: Math.ceil(duration / 10),
-      nextStep: "AI video generation provider must be connected."
-    }, {
-      headers: corsHeaders
-    });
+      message: "Image generated successfully!",
+      image: `data:image/jpeg;base64,${data.result.image}`,
+      duration
+    }, { headers });
 
   } catch (error) {
-    return Response.json(
-      { error: "Invalid request." },
-      { status: 400, headers: corsHeaders }
-    );
+    return Response.json({
+      success: false,
+      error: error.message
+    }, { status: 500, headers });
   }
 };
+
+
