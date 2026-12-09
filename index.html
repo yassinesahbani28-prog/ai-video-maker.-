@@ -106,16 +106,50 @@ AI Video Maker © 2026
 
 <script>
 
+
 async function generateVideo() {
   const prompt = document.getElementById("prompt").value.trim();
   const duration = Number(document.getElementById("duration").value);
-  const format = document.getElementById("format").value;
-  const voice = document.getElementById("voice").value;
   const status = document.getElementById("status");
 
   if (!prompt) {
     alert("Please describe your video first.");
     return;
+  }
+
+  status.style.display = "block";
+  status.innerHTML = "Generating your AI image... Please wait.";
+
+  try {
+    const response = await fetch("/.netlify/functions/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, duration })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Generation failed.");
+    }
+
+    status.innerHTML = "";
+
+    const message = document.createElement("p");
+    message.textContent = "Your AI image is ready!";
+    status.appendChild(message);
+
+    const img = document.createElement("img");
+    img.src = data.image;
+    img.style.width = "100%";
+    img.style.borderRadius = "12px";
+    status.appendChild(img);
+
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  }
+}
+
   }
 
   status.style.display = "block";
