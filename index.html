@@ -105,19 +105,52 @@ AI Video Maker © 2026
 </footer>
 
 <script>
-function generateVideo(){
- const prompt=document.getElementById("prompt").value.trim();
- const status=document.getElementById("status");
 
- if(!prompt){
- alert("Please describe your video first.");
- return;
- }
+async function generateVideo() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const duration = Number(document.getElementById("duration").value);
+  const format = document.getElementById("format").value;
+  const voice = document.getElementById("voice").value;
+  const status = document.getElementById("status");
 
- status.style.display="block";
- status.innerText=
- "Your video settings are ready! The AI video generation engine will be connected in the next development step.";
+  if (!prompt) {
+    alert("Please describe your video first.");
+    return;
+  }
+
+  status.style.display = "block";
+  status.innerText = "Sending your video request...";
+
+  try {
+    const response = await fetch("/.netlify/functions/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        prompt,
+        duration,
+        format,
+        voice
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Request failed");
+    }
+
+    status.innerText =
+      "Request received successfully!\n" +
+      "Duration: " + duration + " seconds\n" +
+      "Scenes planned: " + result.scenes +
+      "\nVideo generation engine is not connected yet.";
+  } catch (error) {
+    status.innerText = "Error: " + error.message;
+  }
 }
+
 </script>
 
 </body>
