@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Video Maker</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -35,19 +36,23 @@ button{
  width:100%;padding:15px;margin-top:20px;
  border:0;border-radius:10px;
  background:linear-gradient(90deg,#3478f6,#8b5cf6);
- color:white;font-size:17px;font-weight:bold;
+ color:white;font-size:16px;font-weight:bold;
  cursor:pointer;
 }
-button:disabled{opacity:.6;cursor:wait}
+button:disabled{opacity:.5}
 #status{
  margin-top:18px;padding:13px;
  background:#0b1020;border-radius:9px;
  color:#9fc1ff;display:none;
  overflow-wrap:anywhere;
 }
-#resultImage{
+#resultImage,#videoPreview{
  display:none;width:100%;margin-top:15px;
  border-radius:12px;
+}
+#downloadLink{
+ display:none;color:#70a5ff;
+ margin-top:15px;text-align:center;
 }
 footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 @media(max-width:480px){
@@ -55,6 +60,7 @@ footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -64,6 +70,7 @@ footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 
 <main>
 <div class="panel">
+
 <h2>Create Your Video</h2>
 
 <label>Describe your video</label>
@@ -85,9 +92,9 @@ footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 <div>
 <label>Video Format</label>
 <select id="format">
-<option>16:9 Landscape</option>
-<option>9:16 Portrait</option>
-<option>1:1 Square</option>
+<option value="16:9">16:9 Landscape</option>
+<option value="9:16">9:16 Portrait</option>
+<option value="1:1">1:1 Square</option>
 </select>
 </div>
 </div>
@@ -95,7 +102,7 @@ footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 <label>Upload an image (optional)</label>
 <input type="file" id="image" accept="image/*">
 
-<label>Voiceover</label>
+<label>Voiceover language (future feature)</label>
 <select id="voice">
 <option>English</option>
 <option>French</option>
@@ -103,36 +110,55 @@ footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 <option>German</option>
 </select>
 
-<button id="generateButton" onclick="generateVideo()">
-Generate Video ✨
+<button id="generateButton" onclick="generateImage()">
+Generate AI Image ✨
+</button>
+
+<img id="resultImage" alt="Generated AI image">
+
+<button id="videoButton" onclick="createVideo()" disabled>
+Create Video from Image 🎥
 </button>
 
 <div id="status"></div>
-<img id="resultImage" alt="Generated AI image">
+
+<video id="videoPreview" controls playsinline></video>
+
+<a id="downloadLink" download="ai-video.webm">
+Download Your Video
+</a>
+
 </div>
 </main>
 
-<footer>
-AI Video Maker © 2026
-</footer>
+<footer>AI Video Maker © 2026</footer>
 
 <script>
-async function generateVideo() {
+let generatedImage = null;
+let videoUrl = null;
+
+const statusBox = document.getElementById("status");
+const resultImage = document.getElementById("resultImage");
+const videoButton = document.getElementById("videoButton");
+const generateButton = document.getElementById("generateButton");
+
+function showStatus(message) {
+  statusBox.style.display = "block";
+  statusBox.textContent = message;
+}
+
+async function generateImage() {
   const prompt = document.getElementById("prompt").value.trim();
   const duration = Number(document.getElementById("duration").value);
-  const status = document.getElementById("status");
-  const button = document.getElementById("generateButton");
-  const resultImage = document.getElementById("resultImage");
 
   if (!prompt) {
-    alert("Please describe your video first.");
+    alert("Please describe your image first.");
     return;
   }
 
-  button.disabled = true;
-  status.style.display = "block";
-  status.textContent = "Generating your AI image... Please wait.";
-  resultImage.style.display = "none";
+  generateButton.disabled = true;
+  videoButton.disabled = true;
+  showStatus("Generating your AI image... Please wait.");
 
   try {
     const response = await fetch("/.netlify/functions/generate", {
@@ -143,27 +169,195 @@ async function generateVideo() {
 
     const data = await response.json();
 
-    if (!response.ok || !data.success) {
-      throw new Error(data.error || "Generation failed.");
+    if (!response.ok || !data.success || !data.image) {
+      throw new Error(data.error || "Image generation failed.");
     }
 
-    if (!data.image) {
-      throw new Error("No image was returned by the server.");
-    }
-
-    resultImage.src = data.image;
+    generatedImage = data.image;
+    resultImage.src = generatedImage;
     resultImage.style.display = "block";
-    status.textContent =
-      "Your AI image is ready! Video creation is the next step.";
+    videoButton.disabled = false;
+
+    showStatus("Your image is ready! You can now create a video.");
 
   } catch (error) {
-    status.textContent = "Error: " + error.message;
+    showStatus("Error: " + error.message);
   } finally {
-    button.disabled = false;
+    generateButton.disabled = false;
+  }
+}
+
+function loadImage(source) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Could not load the image."));
+    img.src = source;
+  });
+}
+
+async function createVideo() {
+  const uploadedFile = document.getElementById("image").files[0];
+  const duration = Number(document.getElementById("duration").value);
+  const format = document.getElementById("format").value;
+
+  let source = generatedImage;
+
+  if (uploadedFile) {
+    source = URL.createObjectURL(uploadedFile);
+  }
+
+  if (!source) {
+    showStatus("Please generate or upload an image first.");
+    return;
+  }
+
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+    showStatus("Your browser does not support video recording. Please use Chrome.");
+    return;
+  }
+
+  videoButton.disabled = true;
+  generateButton.disabled = true;
+  document.getElementById("downloadLink").style.display = "none";
+
+  try {
+    showStatus("Preparing your video...");
+
+    const img = await loadImage(source);
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    if (format === "9:16") {
+      canvas.width = 720;
+      canvas.height = 1280;
+    } else if (format === "1:1") {
+      canvas.width = 900;
+      canvas.height = 900;
+    } else {
+      canvas.width = 1280;
+      canvas.height = 720;
+    }
+
+    const width = canvas.width;
+    const height = canvas.height;
+    const startTime = performance.now();
+    const totalTime = duration * 1000;
+
+    const stream = canvas.captureStream(24);
+
+    let mimeType = "video/webm";
+
+    if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) {
+      mimeType = "video/webm;codecs=vp9";
+    } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
+      mimeType = "video/webm;codecs=vp8";
+    }
+
+    const recorder = new MediaRecorder(stream, {
+      mimeType: mimeType,
+      videoBitsPerSecond: 1200000
+    });
+
+    const chunks = [];
+
+    recorder.ondataavailable = event => {
+      if (event.data && event.data.size > 0) {
+        chunks.push(event.data);
+      }
+    };
+
+    recorder.onerror = () => {
+      showStatus("Video recording failed. Please try again.");
+      stream.getTracks().forEach(track => track.stop());
+      videoButton.disabled = false;
+      generateButton.disabled = false;
+    };
+
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, {type: mimeType});
+
+      if (videoUrl) {
+        URL.revokeObjectURL(videoUrl);
+      }
+
+      videoUrl = URL.createObjectURL(blob);
+
+      const preview = document.getElementById("videoPreview");
+      preview.src = videoUrl;
+      preview.style.display = "block";
+
+      const link = document.getElementById("downloadLink");
+      link.href = videoUrl;
+      link.style.display = "block";
+
+      showStatus("Your video is ready! You can watch or download it.");
+
+      stream.getTracks().forEach(track => track.stop());
+      videoButton.disabled = false;
+      generateButton.disabled = false;
+
+      if (uploadedFile) {
+        URL.revokeObjectURL(source);
+      }
+    };
+
+    recorder.start(1000);
+
+    function drawFrame(now) {
+      if (recorder.state !== "recording") return;
+
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / totalTime, 1);
+
+      const scale = 1 + progress * 0.18;
+      const imageRatio = img.width / img.height;
+      const canvasRatio = width / height;
+
+      let drawWidth, drawHeight;
+
+      if (imageRatio > canvasRatio) {
+        drawHeight = height * scale;
+        drawWidth = drawHeight * imageRatio;
+      } else {
+        drawWidth = width * scale;
+        drawHeight = drawWidth / imageRatio;
+      }
+
+      const x = (width - drawWidth) / 2;
+      const y = (height - drawHeight) / 2;
+
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, x, y, drawWidth, drawHeight);
+
+      const percent = Math.floor(progress * 100);
+      showStatus("Creating video... " + percent + "%");
+
+      if (elapsed >= totalTime) {
+        recorder.stop();
+        return;
+      }
+
+      requestAnimationFrame(drawFrame);
+    }
+
+    requestAnimationFrame(drawFrame);
+
+  } catch (error) {
+    showStatus("Error: " + error.message);
+    videoButton.disabled = false;
+    generateButton.disabled = false;
+
+    if (uploadedFile && source) {
+      URL.revokeObjectURL(source);
+    }
   }
 }
 </script>
 
 </body>
 </html>
+
 
