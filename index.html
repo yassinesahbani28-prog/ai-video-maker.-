@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,6 +55,10 @@ button:disabled{opacity:.5}
  display:none;color:#70a5ff;
  margin-top:15px;text-align:center;
 }
+.note{
+ color:#9aabc9;font-size:12px;
+ line-height:1.5;margin-top:8px;
+}
 footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 @media(max-width:480px){
  .grid{grid-template-columns:1fr}
@@ -78,7 +83,7 @@ footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 
 <div class="grid">
 <div>
-<label>Video Duration</label>
+<label>Final Video Goal</label>
 <select id="duration">
 <option value="30">30 Seconds</option>
 <option value="60">1 Minute</option>
@@ -87,6 +92,7 @@ footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 <option value="240">4 Minutes</option>
 <option value="300" selected>5 Minutes</option>
 </select>
+<p class="note">Long-video assembly will be added later.</p>
 </div>
 
 <div>
@@ -96,11 +102,12 @@ footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 <option value="9:16">9:16 Portrait</option>
 <option value="1:1">1:1 Square</option>
 </select>
+<p class="note">The current AI model chooses its own output dimensions.</p>
 </div>
 </div>
 
 <label>Upload an image (optional)</label>
-<input type="file" id="image" accept="image/*">
+<input type="file" id="image" accept="image/png,image/jpeg,image/webp">
 
 <label>Voiceover language (future feature)</label>
 <select id="voice">
@@ -114,18 +121,18 @@ footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 Generate AI Image ✨
 </button>
 
-<img id="resultImage" alt="Generated AI image">
+<img id="resultImage" alt="AI image">
 
 <button id="videoButton" onclick="createVideo()" disabled>
-Create Video from Image 🎥
+Generate Moving AI Video 🎥
 </button>
 
 <div id="status"></div>
 
 <video id="videoPreview" controls playsinline></video>
 
-<a id="downloadLink" download="ai-video.webm">
-Download Your Video
+<a id="downloadLink" download="ai-video.mp4">
+Download Your AI Video
 </a>
 
 </div>
@@ -147,9 +154,12 @@ function showStatus(message) {
   statusBox.textContent = message;
 }
 
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 async function generateImage() {
   const prompt = document.getElementById("prompt").value.trim();
-  const duration = Number(document.getElementById("duration").value);
 
   if (!prompt) {
     alert("Please describe your image first.");
@@ -158,13 +168,16 @@ async function generateImage() {
 
   generateButton.disabled = true;
   videoButton.disabled = true;
-  showStatus("Generating your AI image... Please wait.");
+  showStatus("Generating your AI image...");
 
   try {
     const response = await fetch("/.netlify/functions/generate", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({prompt, duration})
+      body: JSON.stringify({
+        action: "image",
+        prompt: prompt
+      })
     });
 
     const data = await response.json();
@@ -178,7 +191,7 @@ async function generateImage() {
     resultImage.style.display = "block";
     videoButton.disabled = false;
 
-    showStatus("Your image is ready! You can now create a video.");
+    showStatus("Image ready! Now you can animate it.");
 
   } catch (error) {
     showStatus("Error: " + error.message);
@@ -187,172 +200,132 @@ async function generateImage() {
   }
 }
 
-function loadImage(source) {
+function fileToDataURL(file) {
   return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Could not load the image."));
-    img.src = source;
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Could not read image."));
+    reader.readAsDataURL(file);
   });
 }
 
 async function createVideo() {
+  const prompt = document.getElementById("prompt").value.trim();
   const uploadedFile = document.getElementById("image").files[0];
-  const duration = Number(document.getElementById("duration").value);
-  const format = document.getElementById("format").value;
 
-  let source = generatedImage;
-
-  if (uploadedFile) {
-    source = URL.createObjectURL(uploadedFile);
-  }
-
-  if (!source) {
-    showStatus("Please generate or upload an image first.");
+  if (!prompt) {
+    alert("Please describe the movement first.");
     return;
   }
 
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
-    showStatus("Your browser does not support video recording. Please use Chrome.");
+  if (!uploadedFile && !generatedImage) {
+    alert("Please generate or upload an image first.");
+    return;
+  }
+
+  if (uploadedFile && uploadedFile.size > 10 * 1024 * 1024) {
+    alert("Please use an image smaller than 10 MB.");
     return;
   }
 
   videoButton.disabled = true;
   generateButton.disabled = true;
+
   document.getElementById("downloadLink").style.display = "none";
+  document.getElementById("videoPreview").style.display = "none";
 
   try {
-    showStatus("Preparing your video...");
+    showStatus("Preparing your image for Magic Hour...");
 
-    const img = await loadImage(source);
+    let imageData = generatedImage;
 
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    if (format === "9:16") {
-      canvas.width = 720;
-      canvas.height = 1280;
-    } else if (format === "1:1") {
-      canvas.width = 900;
-      canvas.height = 900;
-    } else {
-      canvas.width = 1280;
-      canvas.height = 720;
+    if (uploadedFile) {
+      imageData = await fileToDataURL(uploadedFile);
     }
 
-    const width = canvas.width;
-    const height = canvas.height;
-    const startTime = performance.now();
-    const totalTime = duration * 1000;
+    showStatus("Sending your image to Magic Hour AI...");
 
-    const stream = canvas.captureStream(24);
-
-    let mimeType = "video/webm";
-
-    if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) {
-      mimeType = "video/webm;codecs=vp9";
-    } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
-      mimeType = "video/webm;codecs=vp8";
-    }
-
-    const recorder = new MediaRecorder(stream, {
-      mimeType: mimeType,
-      videoBitsPerSecond: 1200000
+    const response = await fetch("/.netlify/functions/generate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        action: "animate",
+        image: imageData,
+        prompt: prompt
+      })
     });
 
-    const chunks = [];
+    const data = await response.json();
 
-    recorder.ondataavailable = event => {
-      if (event.data && event.data.size > 0) {
-        chunks.push(event.data);
-      }
-    };
-
-    recorder.onerror = () => {
-      showStatus("Video recording failed. Please try again.");
-      stream.getTracks().forEach(track => track.stop());
-      videoButton.disabled = false;
-      generateButton.disabled = false;
-    };
-
-    recorder.onstop = () => {
-      const blob = new Blob(chunks, {type: mimeType});
-
-      if (videoUrl) {
-        URL.revokeObjectURL(videoUrl);
-      }
-
-      videoUrl = URL.createObjectURL(blob);
-
-      const preview = document.getElementById("videoPreview");
-      preview.src = videoUrl;
-      preview.style.display = "block";
-
-      const link = document.getElementById("downloadLink");
-      link.href = videoUrl;
-      link.style.display = "block";
-
-      showStatus("Your video is ready! You can watch or download it.");
-
-      stream.getTracks().forEach(track => track.stop());
-      videoButton.disabled = false;
-      generateButton.disabled = false;
-
-      if (uploadedFile) {
-        URL.revokeObjectURL(source);
-      }
-    };
-
-    recorder.start(1000);
-
-    function drawFrame(now) {
-      if (recorder.state !== "recording") return;
-
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / totalTime, 1);
-
-      const scale = 1 + progress * 0.18;
-      const imageRatio = img.width / img.height;
-      const canvasRatio = width / height;
-
-      let drawWidth, drawHeight;
-
-      if (imageRatio > canvasRatio) {
-        drawHeight = height * scale;
-        drawWidth = drawHeight * imageRatio;
-      } else {
-        drawWidth = width * scale;
-        drawHeight = drawWidth / imageRatio;
-      }
-
-      const x = (width - drawWidth) / 2;
-      const y = (height - drawHeight) / 2;
-
-      ctx.fillStyle = "#000";
-      ctx.fillRect(0, 0, width, height);
-      ctx.drawImage(img, x, y, drawWidth, drawHeight);
-
-      const percent = Math.floor(progress * 100);
-      showStatus("Creating video... " + percent + "%");
-
-      if (elapsed >= totalTime) {
-        recorder.stop();
-        return;
-      }
-
-      requestAnimationFrame(drawFrame);
+    if (!response.ok || !data.success || !data.projectId) {
+      throw new Error(data.error || "Could not start video generation.");
     }
 
-    requestAnimationFrame(drawFrame);
+    const projectId = data.projectId;
+
+    showStatus(
+      "Magic Hour is creating your moving video. Please wait..."
+    );
+
+    let completed = false;
+
+    for (let i = 0; i < 90; i++) {
+      await wait(5000);
+
+      const statusResponse = await fetch("/.netlify/functions/generate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          action: "status",
+          projectId: projectId
+        })
+      });
+
+      const statusData = await statusResponse.json();
+
+      if (!statusResponse.ok || !statusData.success) {
+        throw new Error(statusData.error || "Could not check video status.");
+      }
+
+      if (statusData.status === "complete" && statusData.videoUrl) {
+        const preview = document.getElementById("videoPreview");
+
+        preview.src = statusData.videoUrl;
+        preview.style.display = "block";
+
+        const link = document.getElementById("downloadLink");
+        link.href = statusData.videoUrl;
+        link.style.display = "block";
+
+        showStatus("Your real AI moving video is ready! 🎉");
+
+        completed = true;
+        break;
+      }
+
+      if (statusData.status === "error" || statusData.status === "canceled") {
+        throw new Error(statusData.error || "Video generation failed.");
+      }
+
+      showStatus(
+        "Magic Hour is generating your video... " +
+        statusData.status
+      );
+    }
+
+    if (!completed) {
+      showStatus(
+        "Generation is taking longer than expected. " +
+        "Your project ID is: " + projectId +
+        ". You can try checking again later."
+      );
+    }
 
   } catch (error) {
     showStatus("Error: " + error.message);
+  } finally {
     videoButton.disabled = false;
     generateButton.disabled = false;
-
-    if (uploadedFile && source) {
-      URL.revokeObjectURL(source);
-    }
   }
 }
 </script>
