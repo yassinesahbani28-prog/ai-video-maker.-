@@ -5,228 +5,343 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Video Maker</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:#0b1020;
-  color:white;
-  font-family:Arial,sans-serif;
-}
-header{
-  padding:24px 16px;
-  text-align:center;
-  background:#151d35;
-  border-bottom:1px solid #293451;
-}
-header h1{color:#70a5ff;margin:0;font-size:28px}
-header p{color:#b7c5df;font-size:14px}
-main{max-width:700px;margin:25px auto;padding:16px}
-.panel{
-  background:#151d35;
-  padding:22px;
-  border-radius:16px;
-  border:1px solid #293451;
-}
-h2{font-size:21px;margin-top:0}
-label{
-  display:block;
-  margin:18px 0 8px;
-  color:#dce6ff;
-}
-textarea,select{
-  width:100%;
-  padding:14px;
-  border-radius:9px;
-  border:1px solid #354464;
-  background:#0b1020;
-  color:white;
-  font-size:15px;
-}
-textarea{height:130px;resize:vertical}
-button{
-  width:100%;
-  padding:15px;
-  margin-top:18px;
-  border:0;
-  border-radius:10px;
-  background:linear-gradient(90deg,#3478f6,#8b5cf6);
-  color:white;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer;
-}
-button:disabled{opacity:.5;cursor:not-allowed}
-#status{
-  display:none;
-  margin-top:18px;
-  padding:14px;
-  background:#0b1020;
-  border-radius:9px;
-  color:#9fc1ff;
-  overflow-wrap:anywhere;
-  line-height:1.5;
-}
-#resultImage{
-  display:none;
-  width:100%;
-  margin-top:18px;
-  border-radius:12px;
-}
-#downloadImage{
-  display:none;
-  text-align:center;
-  margin-top:15px;
-  color:#70a5ff;
-}
-.note{
-  color:#9aabc9;
-  font-size:12px;
-  line-height:1.5;
-}
-footer{
-  text-align:center;
-  color:#8392b0;
-  padding:25px;
-  font-size:13px;
-}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px;background:#151d35}
+header h1{color:#70a5ff;margin:0}
+header p{color:#b7c5df}
+main{max-width:850px;margin:25px auto;padding:16px}
+.panel{background:#151d35;padding:20px;border-radius:16px;border:1px solid #293451}
+textarea{width:100%;height:120px;padding:13px;border-radius:9px;border:1px solid #354464;background:#0b1020;color:white;font-size:15px}
+label{display:block;margin:15px 0 8px}
+button{width:100%;padding:15px;margin-top:14px;border:0;border-radius:10px;background:linear-gradient(90deg,#3478f6,#8b5cf6);color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+#status{display:none;margin-top:18px;padding:13px;background:#0b1020;border-radius:9px;color:#9fc1ff;overflow-wrap:anywhere}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.scene{background:#0b1020;padding:9px;border-radius:10px}
+.scene img{width:100%;border-radius:8px}
+.scene a{display:block;color:#70a5ff;margin-top:9px}
+video{width:100%;margin-top:18px;border-radius:12px;background:#000}
+.note{color:#9aabc9;font-size:12px;line-height:1.5}
+#downloadVideo{display:none;text-align:center;color:#70a5ff;margin-top:15px}
+@media(max-width:480px){.gallery{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
 
 <header>
-  <h1>🎬 AI Video Maker</h1>
-  <p>Create amazing AI images and videos</p>
+<h1>🎬 AI Video Maker</h1>
+<p>Create images and cinematic videos</p>
 </header>
 
 <main>
 <div class="panel">
 
-  <h2>Create Your AI Image</h2>
+<h2>Create Your AI Movie</h2>
 
-  <label for="prompt">Describe what you want to create</label>
+<label>Describe your scene</label>
+<textarea id="prompt" maxlength="2048"
+placeholder="Example: A majestic lion walking through a green forest..."></textarea>
 
-  <textarea
-    id="prompt"
-    maxlength="2048"
-    placeholder="Example: A majestic lion walking through a beautiful green forest, cinematic lighting, ultra realistic..."
-  ></textarea>
+<button id="oneButton" onclick="generateOne()">
+Generate One AI Image ✨
+</button>
 
-  <p class="note">Maximum 2048 characters.</p>
+<img id="resultImage" alt="Generated image"
+style="display:none;width:100%;margin-top:15px;border-radius:12px">
 
-  <button id="generateButton">
-    Generate AI Image ✨
-  </button>
+<button id="fiveButton" onclick="generateFive()">
+Generate 5 Sequential Images 🎬
+</button>
 
-  <div id="status" role="status"></div>
+<div id="status"></div>
 
-  <img id="resultImage" alt="Your generated AI image">
+<div id="gallery" class="gallery"></div>
 
-  <a id="downloadImage" download="ai-video-maker-image.jpg">
-    Download Your Image
-  </a>
+<button id="videoButton" onclick="createVideo()" disabled>
+Create Video from 5 Images 🎥
+</button>
 
-  <hr style="border-color:#293451;margin-top:25px">
+<video id="videoPlayer" controls playsinline style="display:none"></video>
 
-  <h2>AI Video Generation</h2>
+<a id="downloadVideo" download="ai-movie.webm">
+⬇ Download Your Video
+</a>
 
-  <p class="note">
-    Image-to-video generation is coming soon.
-    We are preparing our own video generation engine.
-  </p>
-
-  <button id="videoButton" disabled>
-    Generate Moving AI Video 🎥
-  </button>
+<p class="note">
+The video combines your five images with cinematic zoom and transitions.
+Video creation happens in your browser. The first version exports WebM.
+</p>
 
 </div>
 </main>
 
-<footer>AI Video Maker © 2026</footer>
+<footer style="text-align:center;color:#8392b0;padding:25px">
+AI Video Maker © 2026
+</footer>
 
 <script>
-const promptInput = document.getElementById("prompt");
-const generateButton = document.getElementById("generateButton");
-const videoButton = document.getElementById("videoButton");
-const statusBox = document.getElementById("status");
-const resultImage = document.getElementById("resultImage");
-const downloadImage = document.getElementById("downloadImage");
+const statusBox=document.getElementById("status");
+const gallery=document.getElementById("gallery");
+const oneButton=document.getElementById("oneButton");
+const fiveButton=document.getElementById("fiveButton");
+const videoButton=document.getElementById("videoButton");
+const resultImage=document.getElementById("resultImage");
+const videoPlayer=document.getElementById("videoPlayer");
+const downloadVideo=document.getElementById("downloadVideo");
 
-function showStatus(message, isError = false) {
-  statusBox.style.display = "block";
-  statusBox.style.color = isError ? "#ff8585" : "#9fc1ff";
-  statusBox.textContent = message;
+let generatedImages=[];
+let videoURL=null;
+
+function status(message){
+ statusBox.style.display="block";
+ statusBox.textContent=message;
 }
 
-async function generateImage() {
-  const prompt = promptInput.value.trim();
+async function makeImage(prompt){
+ const response=await fetch("/api/generate",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({prompt})
+ });
 
-  if (!prompt) {
-    showStatus("Please enter an image description.", true);
-    return;
-  }
+ const data=await response.json();
 
-  generateButton.disabled = true;
-  resultImage.style.display = "none";
-  downloadImage.style.display = "none";
-
-  showStatus("Generating your image. Please wait...");
-
-  try {
-    const response = await fetch("/api/generate", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        prompt: prompt
-      })
-    });
-
-    const responseText = await response.text();
-
-    let data;
-
-    try {
-      data = JSON.parse(responseText);
-    } catch {
-      throw new Error(
-        "The server returned an invalid response. Please check the API function and deployment."
-      );
-    }
-
-    if (!response.ok) {
-      throw new Error(data.error || "Server error: " + response.status);
-    }
-
-    if (!data.success || !data.image) {
-      throw new Error(data.error || "No image was returned.");
-    }
-
-    resultImage.onload = function() {
-      resultImage.style.display = "block";
-      downloadImage.href = data.image;
-      downloadImage.style.display = "block";
-      showStatus("Your AI image was generated successfully! 🎉");
-    };
-
-    resultImage.onerror = function() {
-      showStatus("The image could not be displayed.", true);
-    };
-
-    resultImage.src = data.image;
-
-  } catch (error) {
-    showStatus("Error: " + error.message, true);
-  } finally {
-    generateButton.disabled = false;
-  }
+ if(!response.ok || !data.success || !data.image){
+  throw new Error(data.error || "Image generation failed.");
+ }
+ return data.image;
 }
 
-generateButton.addEventListener("click", generateImage);
+function setBusy(value){
+ oneButton.disabled=value;
+ fiveButton.disabled=value;
+ videoButton.disabled=value || generatedImages.length!==5;
+}
+
+async function generateOne(){
+ const prompt=document.getElementById("prompt").value.trim();
+ if(!prompt){alert("Enter a description first.");return;}
+
+ setBusy(true);
+ try{
+  status("Generating your image...");
+  const image=await makeImage(prompt);
+  resultImage.src=image;
+  resultImage.style.display="block";
+  status("Your image is ready!");
+ }catch(error){
+  status("Error: "+error.message);
+ }finally{
+  setBusy(false);
+ }
+}
+
+async function generateFive(){
+ const base=document.getElementById("prompt").value.trim();
+ if(!base){alert("Enter a description first.");return;}
+
+ generatedImages=[];
+ gallery.innerHTML="";
+ videoPlayer.style.display="none";
+ downloadVideo.style.display="none";
+ videoButton.disabled=true;
+
+ if(videoURL){
+  URL.revokeObjectURL(videoURL);
+  videoURL=null;
+ }
+
+ resultImage.style.display="none";
+ setBusy(true);
+
+ const scenes=[
+  "Scene 1: The subject is standing still, establishing the environment.",
+  "Scene 2: The same subject begins moving naturally.",
+  "Scene 3: The same subject moves closer to the camera.",
+  "Scene 4: The same subject turns its head and interacts with the environment.",
+  "Scene 5: The same subject continues its movement in a cinematic final shot."
+ ];
+
+ try{
+  for(let i=0;i<5;i++){
+   status("Generating image "+(i+1)+" of 5...");
+
+   const prompt=base+
+   "\nKeep exactly the same main subject, identity, face, colors, clothing, proportions, environment, lighting and visual style. "+
+   "This is one frame in a continuous cinematic sequence. Do not introduce new main characters. "+
+   scenes[i]+
+   " Photorealistic, cinematic quality, consistent scene.";
+
+   const image=await makeImage(prompt);
+   generatedImages.push(image);
+
+   const card=document.createElement("div");
+   card.className="scene";
+
+   const img=document.createElement("img");
+   img.src=image;
+   img.alt="Scene "+(i+1);
+
+   const link=document.createElement("a");
+   link.href=image;
+   link.download="ai-scene-"+(i+1)+".jpg";
+   link.textContent="Download image "+(i+1);
+
+   card.appendChild(img);
+   card.appendChild(link);
+   gallery.appendChild(card);
+  }
+
+  status("All 5 images are ready! You can now create your video.");
+ }catch(error){
+  status("Generation stopped: "+error.message+
+  ". Completed images are still available.");
+ }finally{
+  setBusy(false);
+ }
+}
+
+function loadImage(src){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>resolve(img);
+  img.onerror=()=>reject(new Error("Could not load an image."));
+  img.src=src;
+ });
+}
+
+function drawCover(ctx,img,zoom){
+ const w=ctx.canvas.width;
+ const h=ctx.canvas.height;
+ const scale=Math.max(w/img.width,h/img.height)*zoom;
+ const dw=img.width*scale;
+ const dh=img.height*scale;
+ ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+}
+
+async function createVideo(){
+ if(generatedImages.length!==5){
+  status("Please generate all five images first.");
+  return;
+ }
+
+ if(!window.MediaRecorder ||
+    !HTMLCanvasElement.prototype.captureStream){
+  status("Video recording is not supported in this browser.");
+  return;
+ }
+
+ videoButton.disabled=true;
+ oneButton.disabled=true;
+ fiveButton.disabled=true;
+ downloadVideo.style.display="none";
+ videoPlayer.style.display="none";
+
+ try{
+  status("Preparing your five images...");
+  const images=await Promise.all(generatedImages.map(loadImage));
+
+  const canvas=document.createElement("canvas");
+  canvas.width=1280;
+  canvas.height=720;
+  const ctx=canvas.getContext("2d");
+
+  const stream=canvas.captureStream(30);
+
+  let mimeType="";
+  if(MediaRecorder.isTypeSupported("video/webm;codecs=vp9")){
+   mimeType="video/webm;codecs=vp9";
+  }else if(MediaRecorder.isTypeSupported("video/webm;codecs=vp8")){
+   mimeType="video/webm;codecs=vp8";
+  }else if(MediaRecorder.isTypeSupported("video/webm")){
+   mimeType="video/webm";
+  }else{
+   throw new Error("No supported WebM recording format.");
+  }
+
+  const recorder=new MediaRecorder(stream,{mimeType});
+  const chunks=[];
+
+  recorder.ondataavailable=e=>{
+   if(e.data && e.data.size>0) chunks.push(e.data);
+  };
+
+  const finished=new Promise((resolve,reject)=>{
+   recorder.onstop=()=>{
+    if(!chunks.length){
+     reject(new Error("The video file is empty."));
+     return;
+    }
+    resolve(new Blob(chunks,{type:mimeType}));
+   };
+   recorder.onerror=()=>reject(new Error("Video recording failed."));
+  });
+
+  const duration=3000;
+  const fade=500;
+  const total=duration*images.length;
+
+  status("Creating your video... Please keep this page open.");
+  recorder.start();
+
+  const start=performance.now();
+
+  await new Promise(resolve=>{
+   function frame(now){
+    const elapsed=now-start;
+    const index=Math.min(
+     Math.floor(elapsed/duration),images.length-1
+    );
+    const local=elapsed-index*duration;
+    const progress=Math.min(local/duration,1);
+
+    ctx.fillStyle="#000";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    drawCover(ctx,images[index],1+0.10*progress);
+
+    if(index<images.length-1 && local>duration-fade){
+     const alpha=(local-(duration-fade))/fade;
+     ctx.globalAlpha=alpha;
+     drawCover(ctx,images[index+1],1);
+     ctx.globalAlpha=1;
+    }
+
+    if(elapsed<total){
+     requestAnimationFrame(frame);
+    }else{
+     requestAnimationFrame(()=>{
+      recorder.stop();
+      resolve();
+     });
+    }
+   }
+   requestAnimationFrame(frame);
+  });
+
+  const blob=await finished;
+  stream.getTracks().forEach(track=>track.stop());
+
+  if(videoURL) URL.revokeObjectURL(videoURL);
+  videoURL=URL.createObjectURL(blob);
+
+  videoPlayer.src=videoURL;
+  videoPlayer.style.display="block";
+
+  downloadVideo.href=videoURL;
+  downloadVideo.style.display="block";
+
+  status("Your video is ready! Press play to watch it.");
+ }catch(error){
+  status("Video error: "+error.message);
+ }finally{
+  oneButton.disabled=false;
+  fiveButton.disabled=false;
+  videoButton.disabled=generatedImages.length!==5;
+ }
+}
 </script>
-
 </body>
 </html>
