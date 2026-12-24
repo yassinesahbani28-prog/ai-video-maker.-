@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,58 +9,87 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#0b1020;color:white;
- font-family:Arial,sans-serif;
+  margin:0;
+  background:#0b1020;
+  color:white;
+  font-family:Arial,sans-serif;
 }
 header{
- padding:22px 16px;text-align:center;
- background:#151d35;border-bottom:1px solid #293451;
+  padding:24px 16px;
+  text-align:center;
+  background:#151d35;
+  border-bottom:1px solid #293451;
 }
-header h1{color:#70a5ff;margin:0;font-size:27px}
+header h1{color:#70a5ff;margin:0;font-size:28px}
 header p{color:#b7c5df;font-size:14px}
 main{max-width:700px;margin:25px auto;padding:16px}
 .panel{
- background:#151d35;padding:20px;
- border-radius:16px;border:1px solid #293451;
+  background:#151d35;
+  padding:22px;
+  border-radius:16px;
+  border:1px solid #293451;
 }
-h2{font-size:20px;margin-top:0}
-label{display:block;margin:18px 0 8px;color:#dce6ff}
-textarea,select,input{
- width:100%;padding:13px;border-radius:9px;
- border:1px solid #354464;background:#0b1020;
- color:white;font-size:15px;
+h2{font-size:21px;margin-top:0}
+label{
+  display:block;
+  margin:18px 0 8px;
+  color:#dce6ff;
 }
-textarea{height:120px;resize:vertical}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea,select{
+  width:100%;
+  padding:14px;
+  border-radius:9px;
+  border:1px solid #354464;
+  background:#0b1020;
+  color:white;
+  font-size:15px;
+}
+textarea{height:130px;resize:vertical}
 button{
- width:100%;padding:15px;margin-top:20px;
- border:0;border-radius:10px;
- background:linear-gradient(90deg,#3478f6,#8b5cf6);
- color:white;font-size:16px;font-weight:bold;
- cursor:pointer;
+  width:100%;
+  padding:15px;
+  margin-top:18px;
+  border:0;
+  border-radius:10px;
+  background:linear-gradient(90deg,#3478f6,#8b5cf6);
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
 }
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 #status{
- margin-top:18px;padding:13px;
- background:#0b1020;border-radius:9px;
- color:#9fc1ff;display:none;
- overflow-wrap:anywhere;
+  display:none;
+  margin-top:18px;
+  padding:14px;
+  background:#0b1020;
+  border-radius:9px;
+  color:#9fc1ff;
+  overflow-wrap:anywhere;
+  line-height:1.5;
 }
-#resultImage,#videoPreview{
- display:none;width:100%;margin-top:15px;
- border-radius:12px;
+#resultImage{
+  display:none;
+  width:100%;
+  margin-top:18px;
+  border-radius:12px;
 }
-#downloadLink{
- display:none;color:#70a5ff;
- margin-top:15px;text-align:center;
+#downloadImage{
+  display:none;
+  text-align:center;
+  margin-top:15px;
+  color:#70a5ff;
 }
 .note{
- color:#9aabc9;font-size:12px;
- line-height:1.5;margin-top:8px;
+  color:#9aabc9;
+  font-size:12px;
+  line-height:1.5;
 }
-footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
-@media(max-width:480px){
- .grid{grid-template-columns:1fr}
+footer{
+  text-align:center;
+  color:#8392b0;
+  padding:25px;
+  font-size:13px;
 }
 </style>
 </head>
@@ -69,71 +97,49 @@ footer{text-align:center;color:#8392b0;padding:25px;font-size:13px}
 <body>
 
 <header>
-<h1>🎬 AI Video Maker</h1>
-<p>Create amazing videos with artificial intelligence</p>
+  <h1>🎬 AI Video Maker</h1>
+  <p>Create amazing AI images and videos</p>
 </header>
 
 <main>
 <div class="panel">
 
-<h2>Create Your Video</h2>
+  <h2>Create Your AI Image</h2>
 
-<label>Describe your video</label>
-<textarea id="prompt" placeholder="Describe the video you want to create..."></textarea>
+  <label for="prompt">Describe what you want to create</label>
 
-<div class="grid">
-<div>
-<label>Final Video Goal</label>
-<select id="duration">
-<option value="30">30 Seconds</option>
-<option value="60">1 Minute</option>
-<option value="120">2 Minutes</option>
-<option value="180">3 Minutes</option>
-<option value="240">4 Minutes</option>
-<option value="300" selected>5 Minutes</option>
-</select>
-<p class="note">Long-video assembly will be added later.</p>
-</div>
+  <textarea
+    id="prompt"
+    maxlength="2048"
+    placeholder="Example: A majestic lion walking through a beautiful green forest, cinematic lighting, ultra realistic..."
+  ></textarea>
 
-<div>
-<label>Video Format</label>
-<select id="format">
-<option value="16:9">16:9 Landscape</option>
-<option value="9:16">9:16 Portrait</option>
-<option value="1:1">1:1 Square</option>
-</select>
-<p class="note">The current AI model chooses its own output dimensions.</p>
-</div>
-</div>
+  <p class="note">Maximum 2048 characters.</p>
 
-<label>Upload an image (optional)</label>
-<input type="file" id="image" accept="image/png,image/jpeg,image/webp">
+  <button id="generateButton">
+    Generate AI Image ✨
+  </button>
 
-<label>Voiceover language (future feature)</label>
-<select id="voice">
-<option>English</option>
-<option>French</option>
-<option>Arabic</option>
-<option>German</option>
-</select>
+  <div id="status" role="status"></div>
 
-<button id="generateButton" onclick="generateImage()">
-Generate AI Image ✨
-</button>
+  <img id="resultImage" alt="Your generated AI image">
 
-<img id="resultImage" alt="AI image">
+  <a id="downloadImage" download="ai-video-maker-image.jpg">
+    Download Your Image
+  </a>
 
-<button id="videoButton" onclick="createVideo()" disabled>
-Generate Moving AI Video 🎥
-</button>
+  <hr style="border-color:#293451;margin-top:25px">
 
-<div id="status"></div>
+  <h2>AI Video Generation</h2>
 
-<video id="videoPreview" controls playsinline></video>
+  <p class="note">
+    Image-to-video generation is coming soon.
+    We are preparing our own video generation engine.
+  </p>
 
-<a id="downloadLink" download="ai-video.mp4">
-Download Your AI Video
-</a>
+  <button id="videoButton" disabled>
+    Generate Moving AI Video 🎥
+  </button>
 
 </div>
 </main>
@@ -141,196 +147,86 @@ Download Your AI Video
 <footer>AI Video Maker © 2026</footer>
 
 <script>
-let generatedImage = null;
-let videoUrl = null;
-
+const promptInput = document.getElementById("prompt");
+const generateButton = document.getElementById("generateButton");
+const videoButton = document.getElementById("videoButton");
 const statusBox = document.getElementById("status");
 const resultImage = document.getElementById("resultImage");
-const videoButton = document.getElementById("videoButton");
-const generateButton = document.getElementById("generateButton");
+const downloadImage = document.getElementById("downloadImage");
 
-function showStatus(message) {
+function showStatus(message, isError = false) {
   statusBox.style.display = "block";
+  statusBox.style.color = isError ? "#ff8585" : "#9fc1ff";
   statusBox.textContent = message;
 }
 
-function wait(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
 async function generateImage() {
-  const prompt = document.getElementById("prompt").value.trim();
+  const prompt = promptInput.value.trim();
 
   if (!prompt) {
-    alert("Please describe your image first.");
+    showStatus("Please enter an image description.", true);
     return;
   }
 
   generateButton.disabled = true;
-  videoButton.disabled = true;
-  showStatus("Generating your AI image...");
+  resultImage.style.display = "none";
+  downloadImage.style.display = "none";
+
+  showStatus("Generating your image. Please wait...");
 
   try {
-    const response = await fetch("/.netlify/functions/generate", {
+    const response = await fetch("/api/generate", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
-        action: "image",
         prompt: prompt
       })
     });
 
-    const data = await response.json();
+    const responseText = await response.text();
 
-    if (!response.ok || !data.success || !data.image) {
-      throw new Error(data.error || "Image generation failed.");
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error(
+        "The server returned an invalid response. Please check the API function and deployment."
+      );
     }
 
-    generatedImage = data.image;
-    resultImage.src = generatedImage;
-    resultImage.style.display = "block";
-    videoButton.disabled = false;
+    if (!response.ok) {
+      throw new Error(data.error || "Server error: " + response.status);
+    }
 
-    showStatus("Image ready! Now you can animate it.");
+    if (!data.success || !data.image) {
+      throw new Error(data.error || "No image was returned.");
+    }
+
+    resultImage.onload = function() {
+      resultImage.style.display = "block";
+      downloadImage.href = data.image;
+      downloadImage.style.display = "block";
+      showStatus("Your AI image was generated successfully! 🎉");
+    };
+
+    resultImage.onerror = function() {
+      showStatus("The image could not be displayed.", true);
+    };
+
+    resultImage.src = data.image;
 
   } catch (error) {
-    showStatus("Error: " + error.message);
+    showStatus("Error: " + error.message, true);
   } finally {
     generateButton.disabled = false;
   }
 }
 
-function fileToDataURL(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("Could not read image."));
-    reader.readAsDataURL(file);
-  });
-}
-
-async function createVideo() {
-  const prompt = document.getElementById("prompt").value.trim();
-  const uploadedFile = document.getElementById("image").files[0];
-
-  if (!prompt) {
-    alert("Please describe the movement first.");
-    return;
-  }
-
-  if (!uploadedFile && !generatedImage) {
-    alert("Please generate or upload an image first.");
-    return;
-  }
-
-  if (uploadedFile && uploadedFile.size > 10 * 1024 * 1024) {
-    alert("Please use an image smaller than 10 MB.");
-    return;
-  }
-
-  videoButton.disabled = true;
-  generateButton.disabled = true;
-
-  document.getElementById("downloadLink").style.display = "none";
-  document.getElementById("videoPreview").style.display = "none";
-
-  try {
-    showStatus("Preparing your image for Magic Hour...");
-
-    let imageData = generatedImage;
-
-    if (uploadedFile) {
-      imageData = await fileToDataURL(uploadedFile);
-    }
-
-    showStatus("Sending your image to Magic Hour AI...");
-
-    const response = await fetch("/.netlify/functions/generate", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        action: "animate",
-        image: imageData,
-        prompt: prompt
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success || !data.projectId) {
-      throw new Error(data.error || "Could not start video generation.");
-    }
-
-    const projectId = data.projectId;
-
-    showStatus(
-      "Magic Hour is creating your moving video. Please wait..."
-    );
-
-    let completed = false;
-
-    for (let i = 0; i < 90; i++) {
-      await wait(5000);
-
-      const statusResponse = await fetch("/.netlify/functions/generate", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          action: "status",
-          projectId: projectId
-        })
-      });
-
-      const statusData = await statusResponse.json();
-
-      if (!statusResponse.ok || !statusData.success) {
-        throw new Error(statusData.error || "Could not check video status.");
-      }
-
-      if (statusData.status === "complete" && statusData.videoUrl) {
-        const preview = document.getElementById("videoPreview");
-
-        preview.src = statusData.videoUrl;
-        preview.style.display = "block";
-
-        const link = document.getElementById("downloadLink");
-        link.href = statusData.videoUrl;
-        link.style.display = "block";
-
-        showStatus("Your real AI moving video is ready! 🎉");
-
-        completed = true;
-        break;
-      }
-
-      if (statusData.status === "error" || statusData.status === "canceled") {
-        throw new Error(statusData.error || "Video generation failed.");
-      }
-
-      showStatus(
-        "Magic Hour is generating your video... " +
-        statusData.status
-      );
-    }
-
-    if (!completed) {
-      showStatus(
-        "Generation is taking longer than expected. " +
-        "Your project ID is: " + projectId +
-        ". You can try checking again later."
-      );
-    }
-
-  } catch (error) {
-    showStatus("Error: " + error.message);
-  } finally {
-    videoButton.disabled = false;
-    generateButton.disabled = false;
-  }
-}
+generateButton.addEventListener("click", generateImage);
 </script>
 
 </body>
 </html>
-
-
