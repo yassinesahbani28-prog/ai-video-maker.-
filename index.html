@@ -130,6 +130,10 @@ Generate Real AI Video 🎥
 Test: Video From Text Only 📝
 </button>
 
+<button id="novaiButton" onclick="createNovai()">
+Animate Image (NovAI Free) 🆓
+</button>
+
 <video id="videoPlayer" controls playsinline
 style="display:none"></video>
 
@@ -429,6 +433,76 @@ async function apiRequest(url,options={}){
 }
 
 // CREATE REAL AI VIDEO WITH AGNES
+// FREE VIDEO WITH NOVAI (cogvideox-flash)
+async function createNovai(){
+
+ const prompt=document.getElementById("prompt").value.trim();
+ if(!prompt){
+  status("Enter your video description first.");
+  return;
+ }
+
+ const image=resultImage.style.display!=="none" && resultImage.src.startsWith("data:")
+  ? resultImage.src
+  : generatedImages[0] || null;
+
+ const button=document.getElementById("novaiButton");
+ button.disabled=true;
+ setBusy(true);
+ videoPlayer.style.display="none";
+ downloadVideo.style.display="none";
+
+ try{
+
+  status(image ? "Sending your image to NovAI..." : "Sending text to NovAI...");
+
+  const task=await apiRequest("/api/novai",{
+   method:"POST",
+   body:JSON.stringify({prompt:prompt,image:image})
+  });
+
+  if(!task.id){
+   throw new Error("No task id: "+JSON.stringify(task).slice(0,300));
+  }
+
+  for(let attempt=1;attempt<=30;attempt++){
+
+   status("Generating video... check "+attempt+"/30");
+   await new Promise(resolve=>setTimeout(resolve,20000));
+
+   const result=await apiRequest("/api/novai?id="+encodeURIComponent(task.id));
+   const state=findStatus(result);
+
+   if(state==="failed" || state==="cancelled"){
+    throw new Error(JSON.stringify(result.error || result).slice(0,300));
+   }
+
+   const url=result.video_url || result.video_result?.[0]?.url;
+
+   if(url){
+    videoPlayer.src=url;
+    videoPlayer.style.display="block";
+    downloadVideo.href=url;
+    downloadVideo.style.display="block";
+    status("Your video is ready! 🎬");
+    return;
+   }
+  }
+
+  throw new Error("Video is not ready yet. Task id: "+task.id);
+
+ }catch(error){
+
+  status("NovAI error: "+error.message);
+
+ }finally{
+
+  button.disabled=false;
+  setBusy(false);
+
+ }
+}
+
 async function createVideo(textOnly=false){
 
  if(!textOnly && generatedImages.length!==5){
