@@ -126,6 +126,10 @@ Generate 5 Sequential Images 🎬
 Generate Real AI Video 🎥
 </button>
 
+<button id="textButton" onclick="createVideo(true)">
+Test: Video From Text Only 📝
+</button>
+
 <video id="videoPlayer" controls playsinline
 style="display:none"></video>
 
@@ -150,8 +154,7 @@ AI Video Maker © 2026
 <script>
 "use strict";
 
-const WORKER_URL =
- "/api/generate";
+const WORKER_URL = "/api/generate";
 
 const VIDEO_API = "/api/video";
 const VIDEO_MODEL = "agnes-video-2.5-flash";
@@ -161,6 +164,7 @@ const gallery=document.getElementById("gallery");
 const oneButton=document.getElementById("oneButton");
 const fiveButton=document.getElementById("fiveButton");
 const videoButton=document.getElementById("videoButton");
+const textButton=document.getElementById("textButton");
 const resultImage=document.getElementById("resultImage");
 const downloadOne=document.getElementById("downloadOne");
 const videoPlayer=document.getElementById("videoPlayer");
@@ -177,6 +181,7 @@ function status(message){
 function setBusy(value){
  oneButton.disabled=value;
  fiveButton.disabled=value;
+ textButton.disabled=value;
  videoButton.disabled=value || generatedImages.length!==5;
 }
 
@@ -424,9 +429,9 @@ async function apiRequest(url,options={}){
 }
 
 // CREATE REAL AI VIDEO WITH AGNES
-async function createVideo(){
+async function createVideo(textOnly=false){
 
- if(generatedImages.length!==5){
+ if(!textOnly && generatedImages.length!==5){
   status("Please generate five images first.");
   return;
  }
@@ -438,6 +443,7 @@ async function createVideo(){
   return;
  }
 
+ textButton.disabled=true;
  videoButton.disabled=true;
  oneButton.disabled=true;
  fiveButton.disabled=true;
@@ -460,20 +466,22 @@ async function createVideo(){
   const aspectRatio=
    document.getElementById("format").value;
 
-  status("Sending five reference images to Agnes AI...");
+  status(textOnly
+   ? "Sending text only to Agnes AI..."
+   : "Sending five reference images to Agnes AI...");
 
   const createResult=await apiRequest(VIDEO_API,{
    method:"POST",
    body:JSON.stringify({
     prompt:
      prompt+
-     ". Create a coherent cinematic video using the five reference images. "+
+     (textOnly ? ". " : ". Create a coherent cinematic video using the five reference images. ")+
      "Preserve the same characters, faces, clothing and visual identity. "+
      "Create realistic natural body movement, walking, gestures and interactions. "+
      "Use smooth camera movement and cinematic lighting. "+
      "Do not create a simple zoom of a still image.",
 
-    images:generatedImages,
+    images:textOnly ? [] : generatedImages,
     seconds:seconds,
     aspect_ratio:aspectRatio
    })
@@ -503,7 +511,7 @@ async function createVideo(){
   // POLL VIDEO GENERATION
   if(!finalUrl){
 
-   const maximumAttempts=120;
+   const maximumAttempts=40;
 
    for(let attempt=1;attempt<=maximumAttempts;attempt++){
 
@@ -512,7 +520,7 @@ async function createVideo(){
      "Checking progress "+attempt+"/"+maximumAttempts
     );
 
-    await new Promise(resolve=>setTimeout(resolve,5000));
+    await new Promise(resolve=>setTimeout(resolve,15000));
 
     const result=await apiRequest(
      VIDEO_API+"?video_id="+encodeURIComponent(videoId),
@@ -585,6 +593,7 @@ async function createVideo(){
 
  }finally{
 
+  textButton.disabled=false;
   oneButton.disabled=false;
   fiveButton.disabled=false;
   videoButton.disabled=generatedImages.length!==5;
